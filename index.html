@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>VR Car</title>
+<style>
+body{
+background:black;
+color:white;
+font-size:40px;
+text-align:center;
+}
+button{
+font-size:40px;
+padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<button onclick="startVR()">ENTER VR</button>
+
+<script>
+
+const CAR_IP = "192.168.1.77"
+
+function send(cmd){
+
+fetch(`http://${CAR_IP}/cmd?c=${cmd}`)
+
+}
+
+async function startVR(){
+
+const session = await navigator.xr.requestSession("immersive-vr")
+
+const canvas = document.createElement("canvas")
+
+const gl = canvas.getContext("webgl",{xrCompatible:true})
+
+await gl.makeXRCompatible()
+
+const layer = new XRWebGLLayer(session,gl)
+
+session.updateRenderState({baseLayer:layer})
+
+session.requestReferenceSpace("local").then((refSpace)=>{
+
+function frame(t,frame){
+
+const session = frame.session
+
+for(const source of session.inputSources){
+
+if(source.gamepad){
+
+const gp = source.gamepad
+
+if(gp.buttons[0].pressed){
+send("F")
+}
+
+if(gp.buttons[1].pressed){
+send("B")
+}
+
+if(gp.buttons[2].pressed){
+send("L")
+}
+
+if(gp.buttons[3].pressed){
+send("R")
+}
+
+}
+
+}
+
+session.requestAnimationFrame(frame)
+
+}
+
+session.requestAnimationFrame(frame)
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
